@@ -1,0 +1,550 @@
+(() => {
+  "use strict";
+
+  const PIECES = {
+    solitaire: {
+      kicker: "HIGH SOLITAIRE",
+      title: "Lumière Step-Cut Ring",
+      price: "$24,500",
+      img: "assets/solitaire-ring.jpg",
+      desc: "An architectural 3.40-carat D-Flawless emerald-cut diamond suspended in satin-brushed 22k yellow gold, allowing unfiltered light to pass beneath the pavilion.",
+      specs: [
+        "Metal: 22K Satin Gold",
+        "Center Stone: 3.40 ct Diamond",
+        "Clarity: IF / D-Color",
+        "Origin: Kimberley Certified",
+      ],
+    },
+    emeralds: {
+      kicker: "HIGH EARRINGS",
+      title: "Jardin de Muzo Drops",
+      price: "$38,200",
+      img: "assets/emerald-earrings.jpg",
+      desc: "Matched pair of vivid green Colombian pear emeralds totaling 6.80 carats, haloed by 112 hand-set micro-pavé diamonds in 18k gold.",
+      specs: [
+        "Metal: 18K Yellow Gold",
+        "Emeralds: 6.80 ct Muzo",
+        "Pavé: 112 VVS1 Diamonds",
+        "Craft Time: 190 Hours",
+      ],
+    },
+    cuff: {
+      kicker: "SCULPTED CUFF",
+      title: "Soleil Baguette Cuff",
+      price: "$19,800",
+      img: "assets/gold-cuff.jpg",
+      desc: "Fluid ribbon of hand-hammered 18k brushed gold seamlessly channel-set with custom-tapered baguette diamonds.",
+      specs: [
+        "Metal: 18K Brushed Gold",
+        "Diamonds: 4.15 ct Baguettes",
+        "Clasp: Concealed Spring",
+        "Finish: Satin Atelier",
+      ],
+    },
+    collar: {
+      kicker: "PIÈCE UNIQUE N° 01",
+      title: "The Sovereign Collar",
+      price: "By Private Inquiry",
+      img: "assets/hero-collar.jpg",
+      desc: "Our flagship autumn/winter creation: 420 hours of hand-articulated 22k gold links culminating in graduated pavé diamond brilliance.",
+      specs: [
+        "Metal: 22K Articulated Gold",
+        "Total Weight: 18.40 ct",
+        "Edition: Numbered 1 of 1",
+        "Craft Time: 420 Hours",
+      ],
+    },
+  };
+
+  /* 1. Silk Curtain Preloader */
+  const preloader = document.getElementById("preloader");
+  const bar = document.getElementById("preloader-bar");
+  const count = document.getElementById("preloader-count");
+  let progress = 0;
+
+  const finishPreloader = () => {
+    if (preloader.classList.contains("done")) return;
+    preloader.classList.add("done");
+    document.body.classList.add("loaded");
+    setTimeout(() => {
+      preloader.style.display = "none";
+    }, 1050);
+  };
+
+  const timer = setInterval(() => {
+    progress = Math.min(100, progress + Math.floor(Math.random() * 22) + 18);
+    if (bar) bar.style.width = `${progress}%`;
+    if (count) count.textContent = String(progress).padStart(2, "0");
+    if (progress >= 100) {
+      clearInterval(timer);
+      setTimeout(finishPreloader, 120);
+    }
+  }, 45);
+
+  setTimeout(finishPreloader, 850);
+
+  /* 2. Scroll Progress & Sticky Header */
+  const header = document.getElementById("site-header");
+  const scrollBar = document.getElementById("scroll-progress");
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY;
+      header?.classList.toggle("scrolled", y > 40);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollBar && max > 0) {
+        scrollBar.style.width = `${Math.min(100, (y / max) * 100)}%`;
+      }
+    },
+    { passive: true }
+  );
+
+  /* 3. Mobile Drawer */
+  const menuBtn = document.getElementById("mobile-menu-btn");
+  const drawer = document.getElementById("mobile-drawer");
+  menuBtn?.addEventListener("click", () => {
+    const open = drawer.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+    drawer.setAttribute("aria-hidden", String(!open));
+  });
+  drawer?.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", () => {
+      drawer.classList.remove("open");
+      menuBtn?.setAttribute("aria-expanded", "false");
+    })
+  );
+
+  /* 4. Custom Magnetic Cursor + Hero Spotlight */
+  const dot = document.getElementById("cursor-dot");
+  const ring = document.getElementById("cursor-ring");
+  const label = document.getElementById("cursor-label");
+  const heroGlow = document.querySelector(".hero-glow");
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
+
+  if (finePointer && dot && ring) {
+    let mx = window.innerWidth / 2;
+    let my = window.innerHeight / 2;
+    let rx = mx;
+    let ry = my;
+
+    window.addEventListener("mousemove", (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      dot.style.left = `${mx}px`;
+      dot.style.top = `${my}px`;
+      if (heroGlow) {
+        heroGlow.style.left = `${mx}px`;
+        heroGlow.style.top = `${my}px`;
+      }
+    });
+
+    const tickCursor = () => {
+      rx += (mx - rx) * 0.16;
+      ry += (my - ry) * 0.16;
+      ring.style.left = `${rx}px`;
+      ring.style.top = `${ry}px`;
+      requestAnimationFrame(tickCursor);
+    };
+    requestAnimationFrame(tickCursor);
+
+    document.querySelectorAll("[data-cursor]").forEach((el) => {
+      el.addEventListener("mouseenter", () => {
+        ring.classList.add("active");
+        if (label) label.textContent = el.getAttribute("data-cursor") || "";
+      });
+      el.addEventListener("mouseleave", () => {
+        ring.classList.remove("active");
+        if (label) label.textContent = "";
+      });
+    });
+
+    document.querySelectorAll(".magnetic").forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const dx = (e.clientX - rect.left - rect.width / 2) * 0.22;
+        const dy = (e.clientY - rect.top - rect.height / 2) * 0.22;
+        el.style.transform = `translate(${dx}px, ${dy}px)`;
+      });
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "";
+      });
+    });
+  }
+
+  /* 5. Golden Stardust Canvas */
+  const canvas = document.getElementById("stardust-canvas");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    let w = 0;
+    let h = 0;
+    const particles = [];
+
+    const resize = () => {
+      w = canvas.width = canvas.offsetWidth;
+      h = canvas.height = canvas.offsetHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    for (let i = 0; i < 42; i++) {
+      particles.push({
+        x: Math.random() * (w || 1200),
+        y: Math.random() * (h || 800),
+        r: Math.random() * 1.6 + 0.4,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -Math.random() * 0.25 - 0.06,
+        alpha: Math.random() * 0.65 + 0.15,
+      });
+    }
+
+    const drawDust = () => {
+      ctx.clearRect(0, 0, w, h);
+      const glowRgb = getComputedStyle(document.documentElement)
+        .getPropertyValue("--glow-rgb")
+        .trim() || "212, 175, 55";
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) p.y = h + 10;
+        if (p.x < -10) p.x = w + 10;
+        if (p.x > w + 10) p.x = -10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${glowRgb}, ${p.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawDust);
+    };
+    requestAnimationFrame(drawDust);
+  }
+
+  /* 6. Interactive Jeweler's Loupe & 3D Card Tilt */
+  const loupeFrame = document.getElementById("hero-loupe-frame");
+  const loupeLens = document.getElementById("loupe-lens");
+  const heroImg = document.getElementById("hero-img");
+
+  if (loupeFrame && loupeLens && heroImg) {
+    const ZOOM = 2.2;
+    loupeFrame.addEventListener("mouseenter", () => {
+      loupeLens.style.backgroundImage = `url("${heroImg.src}")`;
+      loupeFrame.classList.add("loupe-active");
+    });
+    loupeFrame.addEventListener("mouseleave", () => {
+      loupeFrame.classList.remove("loupe-active");
+    });
+    loupeFrame.addEventListener("mousemove", (e) => {
+      const imgRect = heroImg.getBoundingClientRect();
+      const frameRect = loupeFrame.getBoundingClientRect();
+      const fx = e.clientX - frameRect.left;
+      const fy = e.clientY - frameRect.top;
+      loupeLens.style.left = `${fx}px`;
+      loupeLens.style.top = `${fy}px`;
+
+      const ix = e.clientX - imgRect.left;
+      const iy = e.clientY - imgRect.top;
+      loupeLens.style.backgroundSize = `${imgRect.width * ZOOM}px ${imgRect.height * ZOOM}px`;
+      loupeLens.style.backgroundPosition = `${-(ix * ZOOM - 75)}px ${-(iy * ZOOM - 75)}px`;
+    });
+  }
+
+  document.querySelectorAll(".tilt-card").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "";
+    });
+  });
+
+  /* 7. Ambient Lighting Mood Switcher */
+  document.querySelectorAll(".mood-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".mood-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.documentElement.setAttribute("data-mood", btn.dataset.mood || "candlelight");
+    });
+  });
+
+  /* 8. Collection Category Filter */
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const pieceCards = document.querySelectorAll(".piece-card");
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter;
+      filterBtns.forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+
+      pieceCards.forEach((card) => {
+        const match = filter === "all" || card.dataset.category === filter;
+        card.classList.toggle("hidden-card", !match);
+      });
+    });
+  });
+
+  /* 9. Quick-View Atelier Modal */
+  const modal = document.getElementById("piece-modal");
+  const modalClose = document.getElementById("modal-close");
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  const modalInquire = document.getElementById("modal-inquire-btn");
+  const modalConfirm = document.getElementById("modal-confirm");
+
+  const openModal = (key) => {
+    const item = PIECES[key];
+    if (!item || !modal) return;
+    document.getElementById("modal-img").src = item.img;
+    document.getElementById("modal-img").alt = item.title;
+    document.getElementById("modal-kicker").textContent = item.kicker;
+    document.getElementById("modal-title").textContent = item.title;
+    document.getElementById("modal-price").textContent = item.price;
+    document.getElementById("modal-desc").textContent = item.desc;
+    document.getElementById("modal-specs").innerHTML = item.specs
+      .map((s) => `<span>${s}</span>`)
+      .join("");
+    if (modalConfirm) modalConfirm.textContent = "";
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeModal = () => {
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  };
+
+  pieceCards.forEach((card) => {
+    card.addEventListener("click", () => openModal(card.dataset.piece));
+  });
+  modalClose?.addEventListener("click", closeModal);
+  modalBackdrop?.addEventListener("click", closeModal);
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && !modal.hidden) closeModal();
+  });
+  modalInquire?.addEventListener("click", () => {
+    if (modalConfirm) {
+      modalConfirm.textContent =
+        "Private salon viewing request noted. Our concierge will arrange your appointment.";
+    }
+  });
+
+  /* 10. Scroll Reveal & Atelier Chapter Sync */
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible", "in-view");
+        }
+      });
+    },
+    { threshold: 0.16 }
+  );
+
+  document.querySelectorAll(".reveal-up, .atelier-section").forEach((el) => io.observe(el));
+
+  const chapters = document.querySelectorAll(".chapter-card");
+  chapters.forEach((ch) => {
+    ch.addEventListener("mouseenter", () => {
+      chapters.forEach((c) => c.classList.remove("active"));
+      ch.classList.add("active");
+    });
+  });
+
+  /* 11. Interactive Bespoke Studio */
+  const METALS = {
+    yellow: { label: "22K YELLOW GOLD", stops: ["#F5DF98", "#C89D3C", "#7D5C18"] },
+    rose: { label: "18K ROSE GOLD", stops: ["#F6C7B6", "#C87A62", "#7C4231"] },
+    platinum: { label: "950 PLATINUM", stops: ["#FFFFFF", "#C8D0DC", "#757F8F"] },
+  };
+  const GEMS = {
+    diamond: { label: "D-FLAWLESS DIAMOND", stops: ["#FFFFFF", "#E6EEF8", "#9EB4CC"] },
+    emerald: { label: "COLOMBIAN MUZO EMERALD", stops: ["#A7F3D0", "#10B981", "#064E3B"] },
+    ruby: { label: "BURMESE PIGEON-BLOOD RUBY", stops: ["#FECDD3", "#E11D48", "#881337"] },
+    sapphire: { label: "CEYLON ROYAL SAPPHIRE", stops: ["#BFDBFE", "#2563EB", "#1E3A8A"] },
+  };
+  const CUTS = {
+    emerald: {
+      label: "STEP EMERALD CUT",
+      outer: "146,62 214,62 228,84 214,126 146,126 132,84",
+      inner: "158,72 202,72 210,86 202,114 158,114 150,86",
+    },
+    asscher: {
+      label: "ROYAL ASSCHER CUT",
+      outer: "148,54 212,54 226,68 226,118 212,132 148,132 134,118 134,68",
+      inner: "160,68 200,68 210,78 210,108 200,118 160,118 150,108 150,78",
+    },
+    marquise: {
+      label: "MARQUISE NAVETTE CUT",
+      outer: "180,46 218,92 180,138 142,92",
+      inner: "180,62 204,92 180,122 156,92",
+    },
+  };
+
+  let currentMetal = "yellow";
+  let currentGem = "diamond";
+  let currentCut = "emerald";
+
+  const updateBespoke = () => {
+    const m = METALS[currentMetal];
+    const g = GEMS[currentGem];
+    const c = CUTS[currentCut];
+
+    document.getElementById("m-stop-1")?.setAttribute("stop-color", m.stops[0]);
+    document.getElementById("m-stop-2")?.setAttribute("stop-color", m.stops[1]);
+    document.getElementById("m-stop-3")?.setAttribute("stop-color", m.stops[2]);
+
+    document.getElementById("g-stop-1")?.setAttribute("stop-color", g.stops[0]);
+    document.getElementById("g-stop-2")?.setAttribute("stop-color", g.stops[1]);
+    document.getElementById("g-stop-3")?.setAttribute("stop-color", g.stops[2]);
+
+    document.getElementById("gem-outer")?.setAttribute("points", c.outer);
+    document.getElementById("gem-inner")?.setAttribute("points", c.inner);
+
+    const readout = document.getElementById("bespoke-readout");
+    if (readout) {
+      readout.innerHTML = `<span>${m.label}</span><span>&bull;</span><span>${g.label}</span><span>&bull;</span><span>${c.label}</span>`;
+    }
+  };
+
+  document.querySelectorAll("#metal-options .swatch-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#metal-options .swatch-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentMetal = btn.dataset.metal;
+      updateBespoke();
+      playChime(783.99);
+    });
+  });
+
+  document.querySelectorAll("#gem-options .swatch-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#gem-options .swatch-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentGem = btn.dataset.gem;
+      updateBespoke();
+      playChime(1046.5);
+    });
+  });
+
+  document.querySelectorAll("#cut-options .swatch-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#cut-options .swatch-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentCut = btn.dataset.cut;
+      updateBespoke();
+      playChime(1174.66);
+    });
+  });
+
+  /* 12. Web Audio Crystalline Chime (Opt-In) */
+  let soundEnabled = false;
+  let audioCtx = null;
+  const soundBtn = document.getElementById("sound-btn");
+  const soundLabel = document.getElementById("sound-label");
+
+  const playChime = (freq = 880) => {
+    if (!soundEnabled) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.35);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.6);
+    } catch (_) {}
+  };
+
+  soundBtn?.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundBtn.classList.toggle("active", soundEnabled);
+    soundBtn.setAttribute("aria-pressed", String(soundEnabled));
+    if (soundLabel) soundLabel.textContent = soundEnabled ? "Sound On" : "Sound Off";
+    if (soundEnabled) playChime(1046.5);
+  });
+
+  /* 13. Blueprint-to-Masterpiece Drag Slider */
+  const compareStage = document.getElementById("compare-stage");
+  const compareOverlay = document.getElementById("compare-overlay");
+  const compareHandle = document.getElementById("compare-handle");
+
+  if (compareStage && compareOverlay && compareHandle) {
+    let dragging = false;
+    let pct = 48;
+
+    const setCompare = (nextPct) => {
+      pct = Math.max(5, Math.min(95, nextPct));
+      compareOverlay.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      compareHandle.style.left = `${pct}%`;
+      compareHandle.setAttribute("aria-valuenow", String(Math.round(pct)));
+    };
+
+    const updateFromClientX = (clientX) => {
+      const rect = compareStage.getBoundingClientRect();
+      setCompare(((clientX - rect.left) / rect.width) * 100);
+    };
+
+    compareStage.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      compareStage.setPointerCapture?.(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (dragging) updateFromClientX(e.clientX);
+    });
+    window.addEventListener("pointerup", () => {
+      dragging = false;
+    });
+    compareHandle.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") setCompare(pct - 4);
+      if (e.key === "ArrowRight") setCompare(pct + 4);
+    });
+  }
+
+  /* 14. Carat Weight & Inner-Band Engraving */
+  const caratSlider = document.getElementById("carat-slider");
+  const caratVal = document.getElementById("carat-val");
+  const gemGroup = document.getElementById("gem-shape-group");
+  const engraveInput = document.getElementById("engrave-input");
+  const engraveSvg = document.getElementById("engrave-svg-text");
+
+  caratSlider?.addEventListener("input", () => {
+    const val = parseFloat(caratSlider.value);
+    if (caratVal) caratVal.textContent = `${val.toFixed(2).replace(/\.00$/, ".0")} ct`;
+    if (gemGroup) {
+      const scale = 0.8 + ((val - 1.5) / 3.5) * 0.45;
+      gemGroup.style.transform = `scale(${scale.toFixed(2)})`;
+    }
+    playChime(987.77);
+  });
+
+  engraveInput?.addEventListener("input", () => {
+    if (engraveSvg) {
+      engraveSvg.textContent = engraveInput.value.trim() || "Maison Aurelia";
+    }
+  });
+
+  const commissionBtn = document.getElementById("commission-btn");
+  const commissionFeedback = document.getElementById("commission-feedback");
+  commissionBtn?.addEventListener("click", () => {
+    const m = METALS[currentMetal].label;
+    const g = GEMS[currentGem].label;
+    const c = CUTS[currentCut].label;
+    if (commissionFeedback) {
+      commissionFeedback.textContent = `Gouache sketch reserved: ${m} · ${g} · ${c}.`;
+    }
+  });
+})();

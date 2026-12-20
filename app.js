@@ -618,29 +618,27 @@
     requestAnimationFrame(animateRunway);
   }
 
-  /* 11. Interactive 3D Bespoke Ring Studio */
+  /* 11. Interactive 3D Bespoke Ring Studio (Three.js PBR Bridge) */
   const METALS = {
-    yellow: { label: "22K YELLOW GOLD", base: [188, 142, 46], hi: [255, 232, 162], dark: [68, 46, 10] },
-    rose: { label: "18K ROSE GOLD", base: [198, 118, 96], hi: [255, 212, 196], dark: [78, 36, 28] },
-    platinum: { label: "950 PLATINUM", base: [175, 190, 214], hi: [255, 255, 255], dark: [58, 68, 88] },
+    yellow: { label: "22K YELLOW GOLD" },
+    rose: { label: "18K ROSE GOLD" },
+    platinum: { label: "950 PLATINUM" },
   };
   const GEMS = {
-    diamond: { label: "D-FLAWLESS DIAMOND", base: [215, 232, 255], hi: [255, 255, 255], rim: [147, 197, 253] },
-    emerald: { label: "COLOMBIAN MUZO EMERALD", base: [16, 145, 92], hi: [190, 255, 224], rim: [6, 78, 59] },
-    ruby: { label: "BURMESE PIGEON-BLOOD RUBY", base: [198, 24, 62], hi: [255, 196, 210], rim: [110, 10, 36] },
-    sapphire: { label: "CEYLON ROYAL SAPPHIRE", base: [34, 88, 216], hi: [204, 228, 255], rim: [20, 44, 120] },
+    diamond: { label: "D-FLAWLESS DIAMOND" },
+    emerald: { label: "COLOMBIAN MUZO EMERALD" },
+    ruby: { label: "BURMESE PIGEON-BLOOD RUBY" },
+    sapphire: { label: "CEYLON ROYAL SAPPHIRE" },
   };
   const CUTS = {
-    emerald: { label: "STEP EMERALD CUT", rx: 0.44, rz: 0.32, oct: true },
-    asscher: { label: "ROYAL ASSCHER CUT", rx: 0.38, rz: 0.38, oct: true },
-    marquise: { label: "MARQUISE NAVETTE CUT", rx: 0.52, rz: 0.24, oct: false },
+    emerald: { label: "STEP EMERALD CUT" },
+    asscher: { label: "ROYAL ASSCHER CUT" },
+    marquise: { label: "MARQUISE NAVETTE CUT" },
   };
 
   let currentMetal = "yellow";
   let currentGem = "diamond";
   let currentCut = "emerald";
-  let currentCarat = 3.0;
-  let autoSpin3D = true;
 
   const updateBespoke = () => {
     const m = METALS[currentMetal];
@@ -650,230 +648,17 @@
     if (readout) {
       readout.innerHTML = `<span>${m.label}</span><span>&bull;</span><span>${g.label}</span><span>&bull;</span><span>${c.label}</span>`;
     }
+    window.Bespoke3D?.setMetal(currentMetal);
+    window.Bespoke3D?.setGem(currentGem);
+    window.Bespoke3D?.setCut(currentCut);
   };
 
-  const ringCanvas = document.getElementById("bespoke-3d-canvas");
-  if (ringCanvas) {
-    const rctx = ringCanvas.getContext("2d");
-    let rw = 0;
-    let rh = 0;
-    const resizeRing = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      rw = ringCanvas.offsetWidth || 440;
-      rh = ringCanvas.offsetHeight || 360;
-      ringCanvas.width = rw * dpr;
-      ringCanvas.height = rh * dpr;
-      rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resizeRing();
-    window.addEventListener("resize", resizeRing);
-
-    let rotX = 0.42;
-    let rotY = 0.55;
-    let dragging3D = false;
-    let lastX3D = 0;
-    let lastY3D = 0;
-
-    ringCanvas.addEventListener("pointerdown", (e) => {
-      dragging3D = true;
-      lastX3D = e.clientX;
-      lastY3D = e.clientY;
-      ringCanvas.setPointerCapture?.(e.pointerId);
-    });
-    ringCanvas.addEventListener("pointermove", (e) => {
-      if (!dragging3D) return;
-      rotY += (e.clientX - lastX3D) * 0.012;
-      rotX = Math.max(-1.25, Math.min(1.25, rotX + (e.clientY - lastY3D) * 0.01));
-      lastX3D = e.clientX;
-      lastY3D = e.clientY;
-    });
-    const end3D = () => { dragging3D = false; };
-    ringCanvas.addEventListener("pointerup", end3D);
-    ringCanvas.addEventListener("pointercancel", end3D);
-
-    const spinBtn = document.getElementById("btn-3d-spin");
-    spinBtn?.addEventListener("click", () => {
-      autoSpin3D = !autoSpin3D;
-      spinBtn.classList.toggle("active", autoSpin3D);
-      spinBtn.setAttribute("aria-pressed", String(autoSpin3D));
-    });
-
-    const U_STEPS = 32;
-    const V_STEPS = 12;
-    const R_BAND = 0.88;
-    const r_TUBE = 0.135;
-
-    const buildGemMesh = (cutKey, s) => {
-      const cfg = CUTS[cutKey];
-      const rxG = cfg.rx * s;
-      const rzG = cfg.rz * s;
-      const ySeat = -R_BAND - 0.18;
-      const yGirdle = ySeat - 0.14 * s;
-      const yTable = ySeat - 0.28 * s;
-      const yCulet = ySeat + 0.12 * s;
-
-      const ringPts = (scaleX, scaleZ, y) => {
-        if (cfg.oct) {
-          const pts = [];
-          const angles = [0.32, 1.25, 1.89, 2.82, 3.46, 4.39, 5.03, 5.96];
-          for (const a of angles) pts.push([Math.cos(a) * scaleX, y, Math.sin(a) * scaleZ]);
-          return pts;
-        }
-        const pts = [];
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2;
-          const pinch = 1 - 0.22 * Math.abs(Math.sin(a));
-          pts.push([Math.cos(a) * scaleX, y, Math.sin(a) * scaleZ * pinch]);
-        }
-        return pts;
-      };
-
-      const table = ringPts(rxG * 0.64, rzG * 0.64, yTable);
-      const girdle = ringPts(rxG, rzG, yGirdle);
-      const culet = [0, yCulet, 0];
-      const gemPolys = [];
-      gemPolys.push({ pts: table, type: "gem", specBoost: 0.25 });
-      for (let i = 0; i < 8; i++) {
-        const n = (i + 1) % 8;
-        gemPolys.push({ pts: [table[i], table[n], girdle[n], girdle[i]], type: "gem", specBoost: 0.1 });
-        gemPolys.push({ pts: [girdle[i], girdle[n], culet], type: "gem", specBoost: 0 });
-      }
-      return { gemPolys, rxG, rzG, ySeat, yGirdle };
-    };
-
-    const render3DRing = () => {
-      if (ringCanvas.offsetWidth && (rw !== ringCanvas.offsetWidth || rh !== ringCanvas.offsetHeight)) {
-        resizeRing();
-      }
-      rctx.clearRect(0, 0, rw, rh);
-      if (autoSpin3D && !dragging3D) rotY += 0.0085;
-
-      const cx = rw / 2;
-      const cy = rh * 0.56;
-      const camScale = Math.min(rw, rh) * 0.42;
-
-      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-
-      const xform = ([x, y, z]) => {
-        const x1 = x * cosY - z * sinY;
-        const z1 = x * sinY + z * cosY;
-        const y2 = y * cosX - z1 * sinX;
-        const z2 = y * sinX + z1 * cosX;
-        const p = 3.6 / (3.6 + z2);
-        return [cx + x1 * camScale * p, cy + y2 * camScale * p, z2, x1, y2];
-      };
-
-      const polys = [];
-      // 1. Torus Band Quads
-      for (let i = 0; i < U_STEPS; i++) {
-        const u0 = (i / U_STEPS) * Math.PI * 2;
-        const u1 = ((i + 1) / U_STEPS) * Math.PI * 2;
-        for (let j = 0; j < V_STEPS; j++) {
-          const v0 = (j / V_STEPS) * Math.PI * 2;
-          const v1 = ((j + 1) / V_STEPS) * Math.PI * 2;
-          const pt = (u, v) => {
-            const rad = R_BAND + r_TUBE * Math.cos(v);
-            return [rad * Math.cos(u), rad * Math.sin(u), r_TUBE * Math.sin(v)];
-          };
-          polys.push({
-            pts: [pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1)],
-            type: "metal",
-            specBoost: 0,
-          });
-        }
-      }
-
-      // 2. Center Gemstone + 4 Cathedral Prongs
-      const gemScale = 0.78 + ((currentCarat - 1.5) / 3.5) * 0.46;
-      const { gemPolys, rxG, rzG, ySeat, yGirdle } = buildGemMesh(currentCut, gemScale);
-      polys.push(...gemPolys);
-
-      const prongOffsets = [
-        [rxG * 0.72, rzG * 0.72],
-        [-rxG * 0.72, rzG * 0.72],
-        [-rxG * 0.72, -rzG * 0.72],
-        [rxG * 0.72, -rzG * 0.72],
-      ];
-      for (const [px, pz] of prongOffsets) {
-        const w = 0.045;
-        const yb = ySeat + 0.14;
-        const yt = yGirdle - 0.03;
-        polys.push({
-          pts: [[px - w, yb, pz], [px + w, yb, pz], [px + w * 0.7, yt, pz], [px - w * 0.7, yt, pz]],
-          type: "metal",
-          specBoost: 0.15,
-        });
-      }
-
-      // Transform & depth-sort all faces
-      const projected = polys.map((poly) => {
-        const tpts = poly.pts.map(xform);
-        const avgZ = tpts.reduce((s, p) => s + p[2], 0) / tpts.length;
-        return { ...poly, tpts, avgZ };
-      });
-      projected.sort((a, b) => b.avgZ - a.avgZ);
-
-      const mCol = METALS[currentMetal];
-      const gCol = GEMS[currentGem];
-
-      for (const { tpts, type, specBoost } of projected) {
-        const p0 = tpts[0], p1 = tpts[1], p2 = tpts[2];
-        const ax = p1[3] - p0[3], ay = p1[4] - p0[4], az = p1[2] - p0[2];
-        const bx = p2[3] - p0[3], by = p2[4] - p0[4], bz = p2[2] - p0[2];
-        const nx = ay * bz - az * by;
-        const ny = az * bx - ax * bz;
-        const nz = ax * by - ay * bx;
-        const lenN = Math.hypot(nx, ny, nz) || 1;
-        const ndotl = Math.max(0, (-0.42 * nx - 0.72 * ny - 0.55 * nz) / lenN);
-        const spec = Math.pow(ndotl, 6);
-
-        rctx.beginPath();
-        rctx.moveTo(p0[0], p0[1]);
-        for (let k = 1; k < tpts.length; k++) rctx.lineTo(tpts[k][0], tpts[k][1]);
-        rctx.closePath();
-
-        if (type === "metal") {
-          const t = Math.min(1, ndotl * 0.78 + spec * 0.75 + specBoost);
-          const r = Math.round(mCol.dark[0] + (mCol.base[0] - mCol.dark[0]) * ndotl + (mCol.hi[0] - mCol.base[0]) * spec);
-          const g = Math.round(mCol.dark[1] + (mCol.base[1] - mCol.dark[1]) * ndotl + (mCol.hi[1] - mCol.base[1]) * spec);
-          const b = Math.round(mCol.dark[2] + (mCol.base[2] - mCol.dark[2]) * ndotl + (mCol.hi[2] - mCol.base[2]) * spec);
-          rctx.fillStyle = `rgb(${Math.min(255, r)}, ${Math.min(255, g)}, ${Math.min(255, b)})`;
-          rctx.fill();
-          if (t > 0.75) {
-            rctx.strokeStyle = `rgba(${mCol.hi[0]}, ${mCol.hi[1]}, ${mCol.hi[2]}, 0.35)`;
-            rctx.lineWidth = 0.6;
-            rctx.stroke();
-          }
-        } else {
-          const dSpec = Math.min(1, ndotl * 0.65 + Math.pow(ndotl, 3) * 0.8 + specBoost);
-          const r = Math.round(gCol.rim[0] + (gCol.base[0] - gCol.rim[0]) * ndotl + (gCol.hi[0] - gCol.base[0]) * dSpec);
-          const g = Math.round(gCol.rim[1] + (gCol.base[1] - gCol.rim[1]) * ndotl + (gCol.hi[1] - gCol.base[1]) * dSpec);
-          const b = Math.round(gCol.rim[2] + (gCol.base[2] - gCol.rim[2]) * ndotl + (gCol.hi[2] - gCol.base[2]) * dSpec);
-          rctx.fillStyle = `rgba(${Math.min(255, r)}, ${Math.min(255, g)}, ${Math.min(255, b)}, 0.92)`;
-          rctx.fill();
-          rctx.strokeStyle = `rgba(255, 255, 255, ${(0.28 + dSpec * 0.58).toFixed(2)})`;
-          rctx.lineWidth = 0.9;
-          rctx.stroke();
-        }
-      }
-
-      // 3. Subtle Pavé Accent Sparkles along shoulders
-      const paveAngles = [-1.18, -1.04, -0.9, -2.24, -2.1, -1.96];
-      for (const a of paveAngles) {
-        const [sx, sy, sz] = xform([R_BAND * Math.cos(a), R_BAND * Math.sin(a), r_TUBE * 0.82]);
-        if (sz < 0.25) {
-          rctx.beginPath();
-          rctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
-          rctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-          rctx.fill();
-        }
-      }
-
-      requestAnimationFrame(render3DRing);
-    };
-    requestAnimationFrame(render3DRing);
-  }
+  const spinBtn = document.getElementById("btn-3d-spin");
+  spinBtn?.addEventListener("click", () => {
+    const spinning = window.Bespoke3D ? window.Bespoke3D.toggleSpin() : true;
+    spinBtn.classList.toggle("active", spinning);
+    spinBtn.setAttribute("aria-pressed", String(spinning));
+  });
 
   document.querySelectorAll("#metal-options .swatch-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -927,7 +712,7 @@
       gain.connect(audioCtx.destination);
       osc.start(now);
       osc.stop(now + 0.6);
-    } catch (_) {}
+    } catch (_) { }
   };
 
   soundBtn?.addEventListener("click", () => {
@@ -984,8 +769,9 @@
   const engraveSvg = document.getElementById("engrave-svg-text");
 
   caratSlider?.addEventListener("input", () => {
-    currentCarat = parseFloat(caratSlider.value);
-    if (caratVal) caratVal.textContent = `${currentCarat.toFixed(2).replace(/\.00$/, ".0")} ct`;
+    const val = parseFloat(caratSlider.value);
+    if (caratVal) caratVal.textContent = `${val.toFixed(2).replace(/\.00$/, ".0")} ct`;
+    window.Bespoke3D?.setCarat(val);
     playChime(987.77);
   });
 

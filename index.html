@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3d2" />
 </head>
 <body>
   <!-- Custom Magnetic Cursor -->
@@ -452,8 +452,8 @@
         <div class="bespoke-stage">
           <div class="stage-halo" id="stage-halo"></div>
           <div class="bespoke-3d-top">
-            <span class="badge-3d">INTERACTIVE 3D &middot; DRAG TO ORBIT</span>
-            <button type="button" class="btn-3d-spin active" id="btn-3d-spin" aria-pressed="true">Auto-Spin: On</button>
+            <span class="badge-3d">Interactive</span>
+            <button type="button" class="btn-3d-spin active" id="btn-3d-spin" aria-pressed="true" title="Toggle Auto-Spin">&#10227;</button>
           </div>
           <canvas id="bespoke-3d-canvas" class="bespoke-3d-canvas" data-cursor="ORBIT" aria-label="Interactive 3D bespoke ring customizer"></canvas>
           <div class="engraving-preview-pill">
@@ -624,6 +624,6 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3d2"></script>
 </body>
 </html>

@@ -658,8 +658,12 @@
     let rw = 0;
     let rh = 0;
     const resizeRing = () => {
-      rw = ringCanvas.width = ringCanvas.offsetWidth;
-      rh = ringCanvas.height = ringCanvas.offsetHeight;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      rw = ringCanvas.offsetWidth || 440;
+      rh = ringCanvas.offsetHeight || 360;
+      ringCanvas.width = rw * dpr;
+      ringCanvas.height = rh * dpr;
+      rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resizeRing();
     window.addEventListener("resize", resizeRing);
@@ -692,7 +696,6 @@
       autoSpin3D = !autoSpin3D;
       spinBtn.classList.toggle("active", autoSpin3D);
       spinBtn.setAttribute("aria-pressed", String(autoSpin3D));
-      spinBtn.textContent = autoSpin3D ? "Auto-Spin: On" : "Auto-Spin: Paused";
     });
 
     const U_STEPS = 32;
@@ -741,10 +744,6 @@
     const render3DRing = () => {
       if (ringCanvas.offsetWidth && (rw !== ringCanvas.offsetWidth || rh !== ringCanvas.offsetHeight)) {
         resizeRing();
-      }
-      if (!rw || !rh) {
-        requestAnimationFrame(render3DRing);
-        return;
       }
       rctx.clearRect(0, 0, rw, rh);
       if (autoSpin3D && !dragging3D) rotY += 0.0085;

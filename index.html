@@ -334,10 +334,18 @@
               <polygon class="bp-line" points="130,20 175,90 130,230 85,90" />
               <line class="bp-line" x1="40" y1="90" x2="220" y2="90" />
               <line class="bp-line" x1="75" y1="230" x2="175" y2="90" />
-              <line class="bp-line" x1="185" y1="230" x2="85" y2="90" />
+              <line x1="185" y1="230" x2="85" y2="90" class="bp-line" />
               <circle class="bp-ring" cx="130" cy="130" r="118" />
             </svg>
             <div class="atelier-caption">MA&Icirc;TRE JOAILLIER &middot; 420+ HOURS PER COLLAR</div>
+          </div>
+          <!-- Live Lunar Phase Craft Dial -->
+          <div class="lunar-dial" id="lunar-dial" aria-label="Atelier Lunar Phase">
+            <span class="lunar-dial-moon" id="lunar-dial-moon">&#9789;</span>
+            <div>
+              <span class="lunar-dial-phase" id="lunar-dial-phase">PHASE I &middot; NEW MOON</span>
+              <span class="lunar-dial-sub">Hover or scroll chapters to advance lunar light</span>
+            </div>
           </div>
         </div>
 
@@ -371,6 +379,32 @@
               metal visibility—maximizing light return from every angle.
             </p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REAL-TIME 3D CRYSTAL & SPECTRAL DISPERSION LAB -->
+    <section class="prism-lab-section" id="prism-lab">
+      <div class="container prism-grid">
+        <div class="prism-copy">
+          <span class="section-kicker light">OPTICAL ENGINEERING</span>
+          <h2 class="section-title light">Live 3D <em>Refraction</em> &amp; Spectral Fire</h2>
+          <p class="compare-desc">
+            Move your cursor across the optical chamber to rotate a mathematically projected 58-facet
+            brilliant diamond in real time. Watch how lunar light fractures into spectral dispersion rays
+            calibrated to our signature 34.5&deg; crown angle.
+          </p>
+          <div class="prism-readout">
+            <span>CROWN ANGLE: <strong>34.5&deg;</strong></span>
+            <span>&bull;</span>
+            <span>REFRACTIVE INDEX: <strong>2.417</strong></span>
+            <span>&bull;</span>
+            <span>DISPERSION: <strong>0.044</strong></span>
+          </div>
+        </div>
+        <div class="prism-canvas-wrap" data-cursor="ROTATE">
+          <canvas id="prism-canvas" aria-label="Interactive 3D rotating diamond refraction chamber"></canvas>
+          <span class="prism-hint">MOVE CURSOR TO ROTATE 3D FACETS</span>
         </div>
       </div>
     </section>

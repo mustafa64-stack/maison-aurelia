@@ -387,12 +387,165 @@
   document.querySelectorAll(".reveal-up, .atelier-section").forEach((el) => io.observe(el));
 
   const chapters = document.querySelectorAll(".chapter-card");
+  const dialMoon = document.getElementById("lunar-dial-moon");
+  const dialPhase = document.getElementById("lunar-dial-phase");
+  const PHASES = {
+    "1": { moon: "\u263D", label: "PHASE I \u00B7 ETHICAL PROVENANCE" },
+    "2": { moon: "\u25D1", label: "PHASE II \u00B7 HAND-FORGED METALLURGY" },
+    "3": { moon: "\u25CB", label: "PHASE III \u00B7 40\u00D7 MICRO-PAV\u00C9 RADIANCE" },
+  };
   chapters.forEach((ch) => {
     ch.addEventListener("mouseenter", () => {
       chapters.forEach((c) => c.classList.remove("active"));
       ch.classList.add("active");
+      const info = PHASES[ch.dataset.chapter || "1"];
+      if (info && dialMoon && dialPhase) {
+        dialMoon.textContent = info.moon;
+        dialPhase.textContent = info.label;
+      }
     });
   });
+
+  /* 10b. Gemstone Sparkle Burst on Card Hover */
+  let lastSparkle = 0;
+  document.querySelectorAll(".piece-media").forEach((media) => {
+    media.addEventListener("pointermove", (e) => {
+      const now = performance.now();
+      if (now - lastSparkle < 110) return;
+      lastSparkle = now;
+      const rect = media.getBoundingClientRect();
+      const sp = document.createElement("span");
+      sp.className = "sparkle-burst";
+      sp.style.left = `${e.clientX - rect.left}px`;
+      sp.style.top = `${e.clientY - rect.top}px`;
+      media.appendChild(sp);
+      setTimeout(() => sp.remove(), 680);
+    });
+  });
+
+  /* 10c. Real-Time 3D Brilliant-Cut Diamond & Spectral Dispersion Canvas */
+  const prismCanvas = document.getElementById("prism-canvas");
+  if (prismCanvas) {
+    const pctx = prismCanvas.getContext("2d");
+    let pw = 0;
+    let ph = 0;
+    const resizePrism = () => {
+      pw = prismCanvas.width = prismCanvas.offsetWidth;
+      ph = prismCanvas.height = prismCanvas.offsetHeight;
+    };
+    resizePrism();
+    window.addEventListener("resize", resizePrism);
+
+    const N = 8;
+    const verts = [];
+    // 0..7: table ring, 8..15: girdle ring, 16: culet apex
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      verts.push([Math.cos(a) * 0.56, -0.52, Math.sin(a) * 0.56]);
+    }
+    for (let i = 0; i < N; i++) {
+      const a = ((i + 0.5) / N) * Math.PI * 2;
+      verts.push([Math.cos(a) * 1.0, -0.1, Math.sin(a) * 1.0]);
+    }
+    verts.push([0, 1.05, 0]);
+
+    const edges = [];
+    for (let i = 0; i < N; i++) {
+      const next = (i + 1) % N;
+      edges.push([i, next]); // table
+      edges.push([8 + i, 8 + next]); // girdle
+      edges.push([i, 8 + i]); // crown facet
+      edges.push([next, 8 + i]); // crown cross
+      edges.push([8 + i, 16]); // pavilion
+    }
+
+    let targetRx = 0.35;
+    let targetRy = 0;
+    let rx = 0.35;
+    let ry = 0;
+    let pointerOver = false;
+
+    prismCanvas.addEventListener("pointermove", (e) => {
+      pointerOver = true;
+      const r = prismCanvas.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      targetRy = nx * 2.6;
+      targetRx = 0.35 - ny * 1.4;
+    });
+    prismCanvas.addEventListener("pointerleave", () => {
+      pointerOver = false;
+    });
+
+    const renderPrism = () => {
+      pctx.clearRect(0, 0, pw, ph);
+      if (!pointerOver) targetRy += 0.008;
+      rx += (targetRx - rx) * 0.08;
+      ry += (targetRy - ry) * 0.08;
+
+      const cx = pw / 2;
+      const cy = ph / 2;
+      const scale = Math.min(pw, ph) * 0.33;
+
+      const cosY = Math.cos(ry), sinY = Math.sin(ry);
+      const cosX = Math.cos(rx), sinX = Math.sin(rx);
+
+      const proj = verts.map(([x, y, z]) => {
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+        const persp = 3.2 / (3.2 + z2);
+        return [cx + x1 * scale * persp, cy + y2 * scale * persp, z2];
+      });
+
+      // Spectral dispersion rays from diamond center
+      const rayCount = 7;
+      const colors = [
+        "rgba(184,204,245,0.12)",
+        "rgba(147,197,253,0.10)",
+        "rgba(196,181,253,0.10)",
+        "rgba(238,244,255,0.14)",
+      ];
+      for (let i = 0; i < rayCount; i++) {
+        const ang = ry * 0.7 + (i / rayCount) * Math.PI * 2;
+        const len = Math.max(pw, ph) * 0.45;
+        pctx.beginPath();
+        pctx.moveTo(cx, cy);
+        pctx.lineTo(cx + Math.cos(ang) * len, cy + Math.sin(ang) * len);
+        pctx.strokeStyle = colors[i % colors.length];
+        pctx.lineWidth = 1.2;
+        pctx.stroke();
+      }
+
+      // Draw faceted wireframe with depth alpha
+      for (const [a, b] of edges) {
+        const [x1, y1, z1] = proj[a];
+        const [x2, y2, z2] = proj[b];
+        const depth = (z1 + z2) * 0.5;
+        const alpha = Math.max(0.18, Math.min(0.95, 0.62 - depth * 0.35));
+        pctx.beginPath();
+        pctx.moveTo(x1, y1);
+        pctx.lineTo(x2, y2);
+        pctx.strokeStyle = `rgba(216, 232, 255, ${alpha.toFixed(2)})`;
+        pctx.lineWidth = depth < 0 ? 1.55 : 0.85;
+        pctx.stroke();
+      }
+
+      // Vertex sparkle nodes
+      for (const [vx, vy, vz] of proj) {
+        if (vz < 0.1) {
+          pctx.beginPath();
+          pctx.arc(vx, vy, 2.1, 0, Math.PI * 2);
+          pctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          pctx.fill();
+        }
+      }
+
+      requestAnimationFrame(renderPrism);
+    };
+    requestAnimationFrame(renderPrism);
+  }
 
   /* 11. Interactive Bespoke Studio */
   const METALS = {

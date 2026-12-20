@@ -1500,13 +1500,99 @@ button {
 
 .bespoke-stage {
   position: relative;
-  background: radial-gradient(circle at 50% 42%, #ffffff, #e5dac8);
-  border: 1px solid rgba(23, 20, 18, 0.1);
+  background: radial-gradient(circle at 50% 42%, #171e36 0%, #090c17 68%, #05070e 100%);
+  border: 1px solid rgba(var(--glow-rgb), 0.35);
   border-radius: 18px;
-  padding: 36px 24px 28px;
+  padding: 22px 24px 26px;
   text-align: center;
-  box-shadow: 0 28px 65px rgba(23, 20, 18, 0.08);
+  box-shadow: 0 32px 75px rgba(5, 7, 14, 0.24);
   overflow: hidden;
+  color: var(--text-light);
+}
+
+.bespoke-3d-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-3d {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.btn-3d-spin {
+  background: rgba(var(--glow-rgb), 0.14);
+  border: 1px solid rgba(var(--glow-rgb), 0.32);
+  color: var(--gold-light);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+}
+
+.btn-3d-spin.active {
+  background: rgba(var(--glow-rgb), 0.26);
+  border-color: var(--gold);
+}
+
+.bespoke-3d-canvas {
+  width: 100%;
+  height: 360px;
+  display: block;
+  position: relative;
+  z-index: 2;
+  cursor: grab;
+  touch-action: none;
+}
+
+.bespoke-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.engraving-preview-pill {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(var(--glow-rgb), 0.22);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--text-light-dim);
+}
+
+.engraving-preview-pill em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--gold-light);
+}
+
+.bespoke-readout {
+  position: relative;
+  z-index: 3;
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  color: var(--text-light-dim);
 }
 
 .stage-halo {

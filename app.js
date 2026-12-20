@@ -143,6 +143,7 @@
     let rx = mx;
     let ry = my;
 
+    let lastTrail = 0;
     window.addEventListener("mousemove", (e) => {
       mx = e.clientX;
       my = e.clientY;
@@ -151,6 +152,16 @@
       if (heroGlow) {
         heroGlow.style.left = `${mx}px`;
         heroGlow.style.top = `${my}px`;
+      }
+      const now = performance.now();
+      if (now - lastTrail > 38) {
+        lastTrail = now;
+        const tr = document.createElement("span");
+        tr.className = "cursor-trail";
+        tr.style.left = `${mx}px`;
+        tr.style.top = `${my}px`;
+        document.body.appendChild(tr);
+        setTimeout(() => tr.remove(), 560);
       }
     });
 
@@ -438,7 +449,6 @@
 
     const N = 8;
     const verts = [];
-    // 0..7: table ring, 8..15: girdle ring, 16: culet apex
     for (let i = 0; i < N; i++) {
       const a = (i / N) * Math.PI * 2;
       verts.push([Math.cos(a) * 0.56, -0.52, Math.sin(a) * 0.56]);
@@ -447,16 +457,16 @@
       const a = ((i + 0.5) / N) * Math.PI * 2;
       verts.push([Math.cos(a) * 1.0, -0.1, Math.sin(a) * 1.0]);
     }
-    verts.push([0, 1.05, 0]);
+    verts.push([0, 1.05, 0]); // 16: culet
 
-    const edges = [];
+    // Solid triangular & polygon facets for Painter's Algorithm Fresnel shading
+    const faces = [];
+    faces.push([0, 1, 2, 3, 4, 5, 6, 7]); // Crown table octagon
     for (let i = 0; i < N; i++) {
       const next = (i + 1) % N;
-      edges.push([i, next]); // table
-      edges.push([8 + i, 8 + next]); // girdle
-      edges.push([i, 8 + i]); // crown facet
-      edges.push([next, 8 + i]); // crown cross
-      edges.push([8 + i, 16]); // pavilion
+      faces.push([i, next, 8 + i]); // Crown bezel/star facet
+      faces.push([next, 8 + next, 8 + i]); // Crown upper girdle
+      faces.push([8 + i, 8 + next, 16]); // Pavilion main facet
     }
 
     let targetRx = 0.35;
@@ -496,16 +506,16 @@
         const y2 = y * cosX - z1 * sinX;
         const z2 = y * sinX + z1 * cosX;
         const persp = 3.2 / (3.2 + z2);
-        return [cx + x1 * scale * persp, cy + y2 * scale * persp, z2];
+        return [cx + x1 * scale * persp, cy + y2 * scale * persp, z2, x1, y2];
       });
 
       // Spectral dispersion rays from diamond center
-      const rayCount = 7;
+      const rayCount = 9;
       const colors = [
-        "rgba(184,204,245,0.12)",
-        "rgba(147,197,253,0.10)",
-        "rgba(196,181,253,0.10)",
-        "rgba(238,244,255,0.14)",
+        "rgba(184,204,245,0.13)",
+        "rgba(147,197,253,0.11)",
+        "rgba(196,181,253,0.11)",
+        "rgba(238,244,255,0.15)",
       ];
       for (let i = 0; i < rayCount; i++) {
         const ang = ry * 0.7 + (i / rayCount) * Math.PI * 2;
@@ -518,17 +528,42 @@
         pctx.stroke();
       }
 
-      // Draw faceted wireframe with depth alpha
-      for (const [a, b] of edges) {
-        const [x1, y1, z1] = proj[a];
-        const [x2, y2, z2] = proj[b];
-        const depth = (z1 + z2) * 0.5;
-        const alpha = Math.max(0.18, Math.min(0.95, 0.62 - depth * 0.35));
+      // Depth-sorted solid Fresnel-shaded facets
+      const sorted = faces
+        .map((idxs, fi) => {
+          const avgZ = idxs.reduce((s, idx) => s + proj[idx][2], 0) / idxs.length;
+          return { idxs, avgZ, fi };
+        })
+        .sort((a, b) => b.avgZ - a.avgZ);
+
+      for (const { idxs, avgZ, fi } of sorted) {
+        const p0 = proj[idxs[0]];
+        const p1 = proj[idxs[1]];
+        const p2 = proj[idxs[2]];
+        const ax = p1[3] - p0[3], ay = p1[4] - p0[4], az = p1[2] - p0[2];
+        const bx = p2[3] - p0[3], by = p2[4] - p0[4], bz = p2[2] - p0[2];
+        const nx = ay * bz - az * by;
+        const ny = az * bx - ax * bz;
+        const nz = ax * by - ay * bx;
+        const lenN = Math.hypot(nx, ny, nz) || 1;
+        // Lunar light vector from top-left-front
+        const spec = Math.max(0, (-0.45 * nx - 0.65 * ny - 0.61 * nz) / lenN);
+        const hueShift = (fi * 19 + ry * 35) % 40;
+        const r = Math.round(150 + spec * 105);
+        const g = Math.round(175 + spec * 75);
+        const b = Math.round(230 + Math.min(25, hueShift * 0.6));
+        const fillAlpha = (0.08 + spec * 0.34 - avgZ * 0.04).toFixed(2);
+
         pctx.beginPath();
-        pctx.moveTo(x1, y1);
-        pctx.lineTo(x2, y2);
-        pctx.strokeStyle = `rgba(216, 232, 255, ${alpha.toFixed(2)})`;
-        pctx.lineWidth = depth < 0 ? 1.55 : 0.85;
+        pctx.moveTo(p0[0], p0[1]);
+        for (let k = 1; k < idxs.length; k++) {
+          pctx.lineTo(proj[idxs[k]][0], proj[idxs[k]][1]);
+        }
+        pctx.closePath();
+        pctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${Math.max(0.05, Math.min(0.58, fillAlpha))})`;
+        pctx.fill();
+        pctx.strokeStyle = `rgba(226, 238, 255, ${(0.22 + spec * 0.58).toFixed(2)})`;
+        pctx.lineWidth = avgZ < 0 ? 1.35 : 0.75;
         pctx.stroke();
       }
 
@@ -537,7 +572,7 @@
         if (vz < 0.1) {
           pctx.beginPath();
           pctx.arc(vx, vy, 2.1, 0, Math.PI * 2);
-          pctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          pctx.fillStyle = "rgba(255, 255, 255, 0.92)";
           pctx.fill();
         }
       }
@@ -545,6 +580,53 @@
       requestAnimationFrame(renderPrism);
     };
     requestAnimationFrame(renderPrism);
+  }
+
+  /* 10d. Inertia Horizontal Couture Runway */
+  const runwayViewport = document.getElementById("runway-viewport");
+  const runwayTrack = document.getElementById("runway-track");
+  if (runwayViewport && runwayTrack) {
+    let isDown = false;
+    let startX = 0;
+    let pos = 0;
+    let vel = 0;
+
+    const clampPos = (val) => {
+      const maxDrag = Math.max(0, runwayTrack.scrollWidth - runwayViewport.clientWidth + 40);
+      return Math.max(-maxDrag, Math.min(0, val));
+    };
+
+    runwayViewport.addEventListener("pointerdown", (e) => {
+      isDown = true;
+      startX = e.clientX;
+      vel = 0;
+      runwayViewport.setPointerCapture?.(e.pointerId);
+    });
+    runwayViewport.addEventListener("pointermove", (e) => {
+      if (!isDown) return;
+      const dx = e.clientX - startX;
+      startX = e.clientX;
+      vel = dx;
+      pos = clampPos(pos + dx);
+    });
+    const endDrag = () => {
+      isDown = false;
+    };
+    runwayViewport.addEventListener("pointerup", endDrag);
+    runwayViewport.addEventListener("pointercancel", endDrag);
+
+    const animateRunway = () => {
+      if (!isDown && Math.abs(vel) > 0.15) {
+        pos = clampPos(pos + vel);
+        vel *= 0.93;
+      } else if (!isDown) {
+        vel = 0;
+      }
+      const skew = Math.max(-6, Math.min(6, vel * 0.16));
+      runwayTrack.style.transform = `translate3d(${pos.toFixed(1)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+      requestAnimationFrame(animateRunway);
+    };
+    requestAnimationFrame(animateRunway);
   }
 
   /* 11. Interactive Bespoke Studio */
@@ -729,12 +811,39 @@
 
   const commissionBtn = document.getElementById("commission-btn");
   const commissionFeedback = document.getElementById("commission-feedback");
+  const holoDossier = document.getElementById("holo-dossier");
+  const holoCard = document.getElementById("holo-card");
+  const holoSheen = document.getElementById("holo-sheen");
+
   commissionBtn?.addEventListener("click", () => {
     const m = METALS[currentMetal].label;
     const g = GEMS[currentGem].label;
     const c = CUTS[currentCut].label;
+    const ct = caratSlider ? `${parseFloat(caratSlider.value).toFixed(1)} CT` : "3.0 CT";
+    const eng = engraveInput?.value.trim() || "Maison Aurelia";
+
+    const titleEl = document.getElementById("holo-title");
+    const subEl = document.getElementById("holo-sub");
+    if (titleEl) titleEl.textContent = `${m} \u00B7 ${g}`;
+    if (subEl) subEl.textContent = `${c} \u00B7 ${ct} \u00B7 ENGRAVED: "${eng}"`;
+    if (holoDossier) holoDossier.hidden = false;
     if (commissionFeedback) {
-      commissionFeedback.textContent = `Gouache sketch reserved: ${m} · ${g} · ${c}.`;
+      commissionFeedback.textContent = "Holographic Atelier Dossier minted below. Tilt card to inspect foil.";
     }
+    playChime(1318.5);
   });
+
+  if (holoCard && holoSheen) {
+    holoCard.addEventListener("pointermove", (e) => {
+      const r = holoCard.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      holoCard.style.transform = `rotateX(${((0.5 - py) * 14).toFixed(2)}deg) rotateY(${((px - 0.5) * 16).toFixed(2)}deg)`;
+      holoSheen.style.transform = `translate(${((px - 0.5) * 40).toFixed(1)}%, ${((py - 0.5) * 40).toFixed(1)}%)`;
+    });
+    holoCard.addEventListener("pointerleave", () => {
+      holoCard.style.transform = "";
+      holoSheen.style.transform = "";
+    });
+  }
 })();

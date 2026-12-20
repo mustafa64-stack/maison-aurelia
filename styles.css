@@ -124,6 +124,23 @@ button {
 
 #cursor-ring.active #cursor-label { opacity: 1; }
 
+.cursor-trail {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff, rgba(var(--glow-rgb), 0.7));
+  pointer-events: none;
+  z-index: 9990;
+  transform: translate(-50%, -50%);
+  animation: trailFade 0.55s ease-out forwards;
+}
+
+@keyframes trailFade {
+  0% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); }
+}
+
 /* Silk Curtain Preloader */
 #preloader {
   position: fixed;
@@ -1277,6 +1294,91 @@ button {
   margin-top: 2px;
 }
 
+/* Inertia Horizontal Couture Runway */
+.runway-section {
+  background: #070912;
+  color: var(--text-light);
+  padding: 96px 0 104px;
+  border-top: 1px solid rgba(var(--glow-rgb), 0.16);
+}
+
+.runway-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.runway-meta {
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: var(--gold);
+}
+
+.runway-viewport {
+  width: 100%;
+  overflow: hidden;
+  padding: 12px 5vw;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.runway-viewport:active {
+  cursor: grabbing;
+}
+
+.runway-track {
+  display: flex;
+  gap: 28px;
+  width: max-content;
+  will-change: transform;
+}
+
+.runway-slide {
+  width: clamp(270px, 31vw, 420px);
+  flex-shrink: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--glow-rgb), 0.25);
+  background: #0c101d;
+  transition: border-color 0.3s ease;
+}
+
+.runway-slide:hover {
+  border-color: var(--gold);
+}
+
+.runway-slide img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.runway-slide figcaption {
+  padding: 14px 18px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.runway-slide figcaption span {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+}
+
+.runway-slide figcaption em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--text-light);
+}
+
 /* 3D Prism & Spectral Dispersion Lab */
 .prism-lab-section {
   background: linear-gradient(180deg, #05070e 0%, #090d1a 100%);
@@ -1566,6 +1668,67 @@ button {
   font-size: 13px;
   font-weight: 500;
   color: var(--gold-dim);
+}
+
+/* 3D Holographic Collector Dossier */
+.holo-dossier {
+  margin-top: 18px;
+  perspective: 900px;
+}
+
+.holo-dossier[hidden] {
+  display: none;
+}
+
+.holo-card {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #090d1a 0%, #161f38 55%, #090d1a 100%);
+  border: 1px solid rgba(184, 204, 245, 0.45);
+  color: #f2f5fc;
+  box-shadow: 0 24px 54px rgba(11, 15, 26, 0.28);
+  transform-style: preserve-3d;
+  transition: transform 0.2s ease-out;
+  animation: modalRise 0.45s var(--ease-luxury);
+}
+
+.holo-sheen {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at 50% 50%, rgba(216, 232, 255, 0.28), rgba(147, 197, 253, 0.08) 35%, transparent 65%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.holo-top, .holo-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: #b8ccf5;
+}
+
+.holo-main {
+  margin: 16px 0;
+  padding: 12px 0;
+  border-top: 1px solid rgba(184, 204, 245, 0.18);
+  border-bottom: 1px solid rgba(184, 204, 245, 0.18);
+}
+
+.holo-main h4 {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.holo-main p {
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #cfe0ff;
 }
 
 /* Footer */

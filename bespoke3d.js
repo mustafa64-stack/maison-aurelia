@@ -263,6 +263,33 @@ if (canvas) {
 
   updateStone();
 
+  // Sync with any UI selection made before Three.js module finished loading
+  const initMetal = document.querySelector("#metal-options .swatch-btn.active")?.dataset?.metal;
+  const initGem = document.querySelector("#gem-options .swatch-btn.active")?.dataset?.gem;
+  const initCut = document.querySelector("#cut-options .swatch-btn.active")?.dataset?.cut;
+  const initCarat = parseFloat(document.getElementById("carat-slider")?.value || "3.0");
+  if (initMetal && METAL_PRESETS[initMetal]) {
+    metalMat.color.setHex(METAL_PRESETS[initMetal].color);
+    metalMat.roughness = METAL_PRESETS[initMetal].roughness;
+    metalMat.envMapIntensity = METAL_PRESETS[initMetal].envMapIntensity;
+  }
+  if (initGem && GEM_PRESETS[initGem]) {
+    const g = GEM_PRESETS[initGem];
+    gemMat.color.setHex(g.color);
+    gemMat.attenuationColor.setHex(g.attenuationColor);
+    gemMat.ior = g.ior;
+    gemMat.transmission = g.transmission;
+    gemMat.thickness = g.thickness;
+    gemMat.roughness = g.roughness;
+    gemMat.dispersion = g.dispersion;
+    gemMat.envMapIntensity = g.envMapIntensity;
+  }
+  if (initCut || !Number.isNaN(initCarat)) {
+    if (initCut) currentCut = initCut;
+    if (!Number.isNaN(initCarat)) currentCarat = initCarat;
+    updateStone();
+  }
+
   // Soft studio shadow plane
   const shadowGeo = new THREE.CircleGeometry(1.15, 48);
   const shadowCanvas = document.createElement("canvas");

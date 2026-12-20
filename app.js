@@ -764,7 +764,6 @@
   /* 14. Carat Weight & Inner-Band Engraving */
   const caratSlider = document.getElementById("carat-slider");
   const caratVal = document.getElementById("carat-val");
-  const gemGroup = document.getElementById("gem-shape-group");
   const engraveInput = document.getElementById("engrave-input");
   const engraveSvg = document.getElementById("engrave-svg-text");
 

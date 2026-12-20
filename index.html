@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-mood="candlelight">
+<html lang="en" data-mood="moonlit">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAISON AURELIA — Haute Joaillerie &amp; Bespoke Atelier</title>
+  <title>MAISON AURELIA — Moonlit Haute Joaillerie</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -46,11 +46,10 @@
 
     <div class="nav-group nav-right">
       <a href="#bespoke" class="nav-link">Bespoke</a>
-      <div class="mood-switcher" role="group" aria-label="Ambient Lighting Mood">
-        <button type="button" class="mood-btn active" data-mood="candlelight" title="Candlelight">Candlelight</button>
-        <button type="button" class="mood-btn" data-mood="moonlit" title="Moonlit Velvet">Moonlit</button>
-        <button type="button" class="mood-btn" data-mood="sunlit" title="Sunlit Atelier">Sunlit</button>
-      </div>
+      <span class="lunar-pill" title="Moonlit Nocturne Edition">
+        <span class="lunar-crescent" aria-hidden="true">&#9790;</span>
+        <span>MOONLIT EDITION</span>
+      </span>
       <button type="button" class="sound-btn" id="sound-btn" aria-pressed="false" title="Toggle Crystalline Atelier Audio">
         <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
         <span id="sound-label">Sound Off</span>
@@ -73,24 +72,25 @@
     <!-- HERO SECTION -->
     <section id="hero" class="hero-section">
       <canvas id="stardust-canvas" aria-hidden="true"></canvas>
+      <div class="lunar-orb" aria-hidden="true"></div>
       <div class="hero-glow" aria-hidden="true"></div>
 
       <div class="hero-grid">
         <div class="hero-copy">
           <div class="eyebrow reveal-line">
             <span class="eyebrow-dot"></span>
-            <span>HIGH JEWELLERY COLLECTION &middot; AUTUMN / WINTER</span>
+            <span>MOONLIT NOCTURNE &middot; HAUTE JOAILLERIE</span>
           </div>
 
           <h1 class="hero-title">
             <span class="line-wrap"><span class="line-inner">Sculpted in</span></span>
-            <span class="line-wrap"><span class="line-inner"><em>Eternal</em> Gold,</span></span>
-            <span class="line-wrap"><span class="line-inner">Born of Light.</span></span>
+            <span class="line-wrap"><span class="line-inner"><em>Moonlight</em>,</span></span>
+            <span class="line-wrap"><span class="line-inner">Born of Eternity.</span></span>
           </h1>
 
           <p class="hero-desc reveal-fade">
-            Each Maison Aurelia creation is hand-forged in 22-karat gold and set with ethically traced
-            diamonds and Colombian emeralds—engineered to catch the faintest flicker of candlelight.
+            Forged for the midnight hour—22-karat gold, platinum, and VVS1 diamonds engineered to
+            capture silver lunar reflections and turn every movement into liquid starlight.
           </p>
 
           <div class="hero-actions reveal-fade">
@@ -292,12 +292,12 @@
             <svg viewBox="0 0 600 450" class="blueprint-canvas" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
                 <pattern id="gridPat" width="30" height="30" patternUnits="userSpaceOnUse">
-                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(212,175,55,0.12)" stroke-width="0.8" />
+                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(165,190,245,0.13)" stroke-width="0.8" />
                 </pattern>
               </defs>
-              <rect width="600" height="450" fill="#0d0b09" />
+              <rect width="600" height="450" fill="#060810" />
               <rect width="600" height="450" fill="url(#gridPat)" />
-              <g stroke="#d4af37" fill="none" stroke-width="1.2" opacity="0.88">
+              <g stroke="#a8c2f8" fill="none" stroke-width="1.2" opacity="0.9">
                 <path d="M 110 70 C 125 220, 215 320, 320 330 C 430 340, 520 265, 555 155" stroke-dasharray="5 4" />
                 <path d="M 155 55 C 175 185, 250 270, 335 280 C 425 290, 495 225, 525 130" />
                 <ellipse cx="220" cy="245" rx="34" ry="18" transform="rotate(32 220 245)" />
@@ -305,10 +305,10 @@
                 <ellipse cx="360" cy="292" rx="44" ry="20" transform="rotate(-8 360 292)" />
                 <ellipse cx="432" cy="268" rx="38" ry="18" transform="rotate(-26 432 268)" />
                 <ellipse cx="490" cy="218" rx="32" ry="16" transform="rotate(-44 490 218)" />
-                <circle cx="285" cy="285" r="4" fill="#ecd27e" />
-                <circle cx="360" cy="292" r="4" fill="#ecd27e" />
+                <circle cx="285" cy="285" r="4" fill="#eef4ff" />
+                <circle cx="360" cy="292" r="4" fill="#eef4ff" />
                 <line x1="70" y1="380" x2="530" y2="380" stroke-opacity="0.4" />
-                <text x="72" y="404" fill="#d4af37" font-size="11" letter-spacing="3" stroke="none">ATELIER CAD // COLLAR N° 01 // SCALE 1:1</text>
+                <text x="72" y="404" fill="#cfe0ff" font-size="11" letter-spacing="3" stroke="none">MOONLIT CAD // COLLAR N° 01 // SCALE 1:1</text>
               </g>
             </svg>
           </div>
@@ -410,18 +410,20 @@
             <rect x="148" y="88" width="8" height="28" rx="3" fill="url(#metalGrad)" />
             <rect x="204" y="88" width="8" height="28" rx="3" fill="url(#metalGrad)" />
 
-            <!-- Center Stone (Dynamic Shape) -->
-            <g id="gem-shape-group" class="gem-float">
-              <polygon id="gem-outer" points="146,62 214,62 228,84 214,126 146,126 132,84" fill="url(#gemGrad)" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" />
-              <polygon id="gem-inner" points="158,72 202,72 210,86 202,114 158,114 150,86" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1" />
-              <line x1="146" y1="62" x2="158" y2="72" stroke="rgba(255,255,255,0.7)" stroke-width="1" />
-              <line x1="214" y1="62" x2="202" y2="72" stroke="rgba(255,255,255,0.7)" stroke-width="1" />
-              <line x1="214" y1="126" x2="202" y2="114" stroke="rgba(255,255,255,0.7)" stroke-width="1" />
-              <line x1="146" y1="126" x2="158" y2="114" stroke="rgba(255,255,255,0.7)" stroke-width="1" />
+            <!-- Center Stone (Dynamic Shape + Independent Float Wrapper) -->
+            <g class="gem-float">
+              <g id="gem-shape-group" class="gem-scale-group">
+                <polygon id="gem-outer" points="146,62 214,62 228,84 214,126 146,126 132,84" fill="url(#gemGrad)" stroke="rgba(255,255,255,0.88)" stroke-width="1.5" />
+                <polygon id="gem-inner" points="158,72 202,72 210,86 202,114 158,114 150,86" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="1" />
+                <line x1="146" y1="62" x2="158" y2="72" stroke="rgba(255,255,255,0.72)" stroke-width="1" />
+                <line x1="214" y1="62" x2="202" y2="72" stroke="rgba(255,255,255,0.72)" stroke-width="1" />
+                <line x1="214" y1="126" x2="202" y2="114" stroke="rgba(255,255,255,0.72)" stroke-width="1" />
+                <line x1="146" y1="126" x2="158" y2="114" stroke="rgba(255,255,255,0.72)" stroke-width="1" />
+              </g>
             </g>
 
             <!-- Sparkle Rays -->
-            <g class="sparkle-rays" stroke="#D4AF37" stroke-linecap="round">
+            <g class="sparkle-rays" stroke="#a8c2f8" stroke-linecap="round">
               <line x1="180" y1="30" x2="180" y2="44" stroke-width="1.6" />
               <line x1="122" y1="44" x2="132" y2="54" stroke-width="1.4" />
               <line x1="238" y1="44" x2="228" y2="54" stroke-width="1.4" />
@@ -558,10 +560,10 @@
           <div class="modal-price" id="modal-price"></div>
           <p class="modal-desc" id="modal-desc"></p>
           <div class="modal-specs" id="modal-specs"></div>
-          <div class="light-perf">
-            <div class="perf-row"><span>Brilliance</span><div class="perf-track"><i style="--w: 98%"></i></div><span>98%</span></div>
-            <div class="perf-row"><span>Fire Dispersion</span><div class="perf-track"><i style="--w: 95%"></i></div><span>95%</span></div>
-            <div class="perf-row"><span>Scintillation</span><div class="perf-track"><i style="--w: 99%"></i></div><span>99%</span></div>
+          <div class="light-perf" id="modal-perf">
+            <div class="perf-row"><span>Brilliance</span><div class="perf-track"><i id="perf-brilliance" style="--w: 98%"></i></div><span id="perf-brilliance-val">98%</span></div>
+            <div class="perf-row"><span>Fire Dispersion</span><div class="perf-track"><i id="perf-fire" style="--w: 95%"></i></div><span id="perf-fire-val">95%</span></div>
+            <div class="perf-row"><span>Scintillation</span><div class="perf-track"><i id="perf-scint" style="--w: 99%"></i></div><span id="perf-scint-val">99%</span></div>
           </div>
           <button type="button" class="btn-gold full" id="modal-inquire-btn">
             <span class="btn-shimmer"></span>

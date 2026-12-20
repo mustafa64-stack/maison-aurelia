@@ -14,6 +14,7 @@
         "Clarity: IF / D-Color",
         "Origin: Kimberley Certified",
       ],
+      perf: { brilliance: 99, fire: 96, scint: 98 },
     },
     emeralds: {
       kicker: "HIGH EARRINGS",
@@ -27,6 +28,7 @@
         "Pavé: 112 VVS1 Diamonds",
         "Craft Time: 190 Hours",
       ],
+      perf: { brilliance: 94, fire: 93, scint: 97 },
     },
     cuff: {
       kicker: "SCULPTED CUFF",
@@ -40,6 +42,7 @@
         "Clasp: Concealed Spring",
         "Finish: Satin Atelier",
       ],
+      perf: { brilliance: 97, fire: 94, scint: 96 },
     },
     collar: {
       kicker: "PIÈCE UNIQUE N° 01",
@@ -53,6 +56,7 @@
         "Edition: Numbered 1 of 1",
         "Craft Time: 420 Hours",
       ],
+      perf: { brilliance: 99, fire: 98, scint: 100 },
     },
   };
 
@@ -83,9 +87,13 @@
 
   setTimeout(finishPreloader, 850);
 
-  /* 2. Scroll Progress & Sticky Header */
+  /* 2. Scroll Progress, Sticky Header & Scroll-Spy Nav */
   const header = document.getElementById("site-header");
   const scrollBar = document.getElementById("scroll-progress");
+  const navLinks = document.querySelectorAll(".site-header .nav-link");
+  const trackedSections = ["collections", "atelier", "bespoke"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
 
   window.addEventListener(
     "scroll",
@@ -96,6 +104,13 @@
       if (scrollBar && max > 0) {
         scrollBar.style.width = `${Math.min(100, (y / max) * 100)}%`;
       }
+      let activeId = "";
+      for (const sec of trackedSections) {
+        if (y + 180 >= sec.offsetTop) activeId = sec.id;
+      }
+      navLinks.forEach((lnk) => {
+        lnk.classList.toggle("active", lnk.getAttribute("href") === `#${activeId}`);
+      });
     },
     { passive: true }
   );
@@ -172,7 +187,7 @@
     });
   }
 
-  /* 5. Golden Stardust Canvas */
+  /* 5. Moonlit Celestial Stardust & Diamond Twinkle Canvas */
   const canvas = document.getElementById("stardust-canvas");
   if (canvas) {
     const ctx = canvas.getContext("2d");
@@ -187,32 +202,50 @@
     resize();
     window.addEventListener("resize", resize);
 
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 56; i++) {
       particles.push({
         x: Math.random() * (w || 1200),
         y: Math.random() * (h || 800),
-        r: Math.random() * 1.6 + 0.4,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: -Math.random() * 0.25 - 0.06,
-        alpha: Math.random() * 0.65 + 0.15,
+        r: Math.random() * 1.7 + 0.4,
+        vx: (Math.random() - 0.5) * 0.2,
+        vy: -Math.random() * 0.24 - 0.05,
+        alpha: Math.random() * 0.65 + 0.2,
+        star: i % 5 === 0,
+        phase: Math.random() * Math.PI * 2,
       });
     }
 
-    const drawDust = () => {
+    const drawDust = (t = 0) => {
       ctx.clearRect(0, 0, w, h);
-      const glowRgb = getComputedStyle(document.documentElement)
-        .getPropertyValue("--glow-rgb")
-        .trim() || "212, 175, 55";
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
-        if (p.y < -10) p.y = h + 10;
-        if (p.x < -10) p.x = w + 10;
-        if (p.x > w + 10) p.x = -10;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${glowRgb}, ${p.alpha})`;
-        ctx.fill();
+        if (p.y < -12) p.y = h + 12;
+        if (p.x < -12) p.x = w + 12;
+        if (p.x > w + 12) p.x = -12;
+
+        const twinkle = 0.65 + 0.35 * Math.sin(t * 0.002 + p.phase);
+        const a = p.alpha * twinkle;
+        ctx.fillStyle = `rgba(210, 226, 255, ${a.toFixed(3)})`;
+
+        if (p.star) {
+          const s = p.r * 3.6;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - s);
+          ctx.lineTo(p.x + s * 0.22, p.y - s * 0.22);
+          ctx.lineTo(p.x + s, p.y);
+          ctx.lineTo(p.x + s * 0.22, p.y + s * 0.22);
+          ctx.lineTo(p.x, p.y + s);
+          ctx.lineTo(p.x - s * 0.22, p.y + s * 0.22);
+          ctx.lineTo(p.x - s, p.y);
+          ctx.lineTo(p.x - s * 0.22, p.y - s * 0.22);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       requestAnimationFrame(drawDust);
     };
@@ -226,25 +259,28 @@
 
   if (loupeFrame && loupeLens && heroImg) {
     const ZOOM = 2.2;
-    loupeFrame.addEventListener("mouseenter", () => {
+    const positionLoupe = (clientX, clientY) => {
+      const imgRect = heroImg.getBoundingClientRect();
+      const frameRect = loupeFrame.getBoundingClientRect();
+      loupeLens.style.left = `${clientX - frameRect.left}px`;
+      loupeLens.style.top = `${clientY - frameRect.top}px`;
+      const ix = clientX - imgRect.left;
+      const iy = clientY - imgRect.top;
+      loupeLens.style.backgroundSize = `${imgRect.width * ZOOM}px ${imgRect.height * ZOOM}px`;
+      loupeLens.style.backgroundPosition = `${-(ix * ZOOM - 75)}px ${-(iy * ZOOM - 75)}px`;
+    };
+
+    loupeFrame.addEventListener("pointerenter", () => {
       loupeLens.style.backgroundImage = `url("${heroImg.src}")`;
       loupeFrame.classList.add("loupe-active");
     });
-    loupeFrame.addEventListener("mouseleave", () => {
+    loupeFrame.addEventListener("pointerleave", () => {
       loupeFrame.classList.remove("loupe-active");
     });
-    loupeFrame.addEventListener("mousemove", (e) => {
-      const imgRect = heroImg.getBoundingClientRect();
-      const frameRect = loupeFrame.getBoundingClientRect();
-      const fx = e.clientX - frameRect.left;
-      const fy = e.clientY - frameRect.top;
-      loupeLens.style.left = `${fx}px`;
-      loupeLens.style.top = `${fy}px`;
-
-      const ix = e.clientX - imgRect.left;
-      const iy = e.clientY - imgRect.top;
-      loupeLens.style.backgroundSize = `${imgRect.width * ZOOM}px ${imgRect.height * ZOOM}px`;
-      loupeLens.style.backgroundPosition = `${-(ix * ZOOM - 75)}px ${-(iy * ZOOM - 75)}px`;
+    loupeFrame.addEventListener("pointermove", (e) => {
+      loupeLens.style.backgroundImage = `url("${heroImg.src}")`;
+      loupeFrame.classList.add("loupe-active");
+      positionLoupe(e.clientX, e.clientY);
     });
   }
 
@@ -260,16 +296,7 @@
     });
   });
 
-  /* 7. Ambient Lighting Mood Switcher */
-  document.querySelectorAll(".mood-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".mood-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.documentElement.setAttribute("data-mood", btn.dataset.mood || "candlelight");
-    });
-  });
-
-  /* 8. Collection Category Filter */
+  /* 7. Collection Category Filter */
   const filterBtns = document.querySelectorAll(".filter-btn");
   const pieceCards = document.querySelectorAll(".piece-card");
 
@@ -309,6 +336,16 @@
     document.getElementById("modal-specs").innerHTML = item.specs
       .map((s) => `<span>${s}</span>`)
       .join("");
+    const perf = item.perf || { brilliance: 98, fire: 95, scint: 99 };
+    const setPerf = (id, pct) => {
+      const barEl = document.getElementById(id);
+      const valEl = document.getElementById(`${id}-val`);
+      if (barEl) barEl.style.setProperty("--w", `${pct}%`);
+      if (valEl) valEl.textContent = `${pct}%`;
+    };
+    setPerf("perf-brilliance", perf.brilliance);
+    setPerf("perf-fire", perf.fire);
+    setPerf("perf-scint", perf.scint);
     if (modalConfirm) modalConfirm.textContent = "";
     modal.hidden = false;
     document.body.style.overflow = "hidden";

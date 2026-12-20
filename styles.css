@@ -1,35 +1,19 @@
 :root {
-  --noir: #090807;
-  --noir-soft: #14110f;
-  --ivory: #f6f1e9;
-  --sand: #ebe2d3;
-  --gold: #d4af37;
-  --gold-light: #ecd27e;
-  --gold-dim: #8b6f26;
-  --ink: #171412;
-  --ink-muted: #5a524a;
-  --text-light: #f4eee4;
-  --text-light-dim: #b4aa9c;
-  --glow-rgb: 212, 175, 55;
+  --noir: #05070e;
+  --noir-soft: #0c101d;
+  --ivory: #eef2fa;
+  --sand: #e2e8f5;
+  --gold: #b8ccf5;
+  --gold-light: #eef4ff;
+  --gold-dim: #5d73a6;
+  --ink: #0b0f1a;
+  --ink-muted: #4b556b;
+  --text-light: #f2f5fc;
+  --text-light-dim: #9aa7c4;
+  --glow-rgb: 168, 194, 248;
   --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", "Segoe UI", -apple-system, sans-serif;
-}
-
-/* Lighting Moods */
-html[data-mood="moonlit"] {
-  --gold: #c7d2e8;
-  --gold-light: #eef2ff;
-  --gold-dim: #6f7c96;
-  --glow-rgb: 165, 185, 225;
-}
-
-html[data-mood="sunlit"] {
-  --noir: #16120e;
-  --noir-soft: #221c16;
-  --gold: #e0a943;
-  --gold-light: #fbe39c;
-  --glow-rgb: 245, 195, 100;
 }
 
 *, *::before, *::after {
@@ -301,11 +285,11 @@ button {
   transition: transform 0.35s var(--ease-luxury);
 }
 
-.nav-link:hover {
+.nav-link:hover, .nav-link.active {
   color: var(--gold-light);
 }
 
-.nav-link:hover::after {
+.nav-link:hover::after, .nav-link.active::after {
   transform: scaleX(1);
   transform-origin: left;
 }
@@ -332,29 +316,23 @@ button {
   margin-top: 2px;
 }
 
-.mood-switcher {
+.lunar-pill {
   display: inline-flex;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(var(--glow-rgb), 0.22);
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
   border-radius: 999px;
-  padding: 3px;
-  gap: 2px;
-}
-
-.mood-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-light-dim);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  padding: 5px 10px;
-  border-radius: 999px;
-  transition: all 0.25s ease;
-}
-
-.mood-btn.active {
-  background: rgba(var(--glow-rgb), 0.22);
+  background: rgba(var(--glow-rgb), 0.12);
+  border: 1px solid rgba(var(--glow-rgb), 0.28);
   color: var(--gold-light);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  font-weight: 600;
+}
+
+.lunar-crescent {
+  font-size: 11px;
+  color: var(--gold);
 }
 
 .sound-btn {
@@ -456,9 +434,31 @@ button {
   padding: 120px 5vw 80px;
   display: flex;
   align-items: center;
-  background: radial-gradient(circle at 72% 45%, rgba(var(--glow-rgb), 0.14), transparent 55%), var(--noir);
+  background:
+    radial-gradient(circle at 74% 38%, rgba(var(--glow-rgb), 0.22), transparent 52%),
+    radial-gradient(circle at 18% 82%, rgba(93, 115, 166, 0.16), transparent 48%),
+    var(--noir);
   overflow: hidden;
   transition: background 0.6s ease;
+}
+
+.lunar-orb {
+  position: absolute;
+  top: 12%;
+  right: 8%;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220, 232, 255, 0.18) 0%, rgba(168, 194, 248, 0.07) 45%, transparent 72%);
+  filter: blur(18px);
+  pointer-events: none;
+  z-index: 1;
+  animation: lunarDrift 9s ease-in-out infinite;
+}
+
+@keyframes lunarDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.85; }
+  50% { transform: translate(-18px, 14px) scale(1.06); opacity: 1; }
 }
 
 #stardust-canvas {
@@ -1304,6 +1304,11 @@ button {
   transform-origin: center;
 }
 
+.gem-scale-group {
+  transform-origin: 180px 92px;
+  transition: transform 0.35s var(--ease-luxury);
+}
+
 @keyframes gentleFloat {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
@@ -1724,7 +1729,7 @@ main, section, footer {
     width: 78px;
     height: 78px;
   }
-  .nav-left, .nav-right .nav-link, .mood-switcher, .sound-btn {
+  .nav-left, .nav-right .nav-link, .lunar-pill, .sound-btn {
     display: none;
   }
   .control-split {
